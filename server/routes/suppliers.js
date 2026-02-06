@@ -4,7 +4,7 @@ const db = require('../database');
 
 // Get all suppliers
 router.get('/', (req, res) => {
-  db.all('SELECT id, name FROM suppliers ORDER BY name', (err, rows) => {
+  db.all('SELECT * FROM suppliers ORDER BY name', (err, rows) => {
     if (err) {
       res.status(500).json({ error: err.message });
     } else {
@@ -29,15 +29,15 @@ router.get('/:id', (req, res) => {
 
 // Add new supplier
 router.post('/', (req, res) => {
-  const { name, contact_person, email, phone, address, city, country } = req.body;
+  const { name, contact_person, email, phone_country_code, phone, address, city, country } = req.body;
 
   if (!name) {
     return res.status(400).json({ error: 'Supplier name is required' });
   }
 
   db.run(
-    'INSERT INTO suppliers (name, contact_person, email, phone, address, city, country) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [name, contact_person, email, phone, address, city, country],
+    'INSERT INTO suppliers (name, contact_person, email, phone_country_code, phone, address, city, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [name, contact_person, email, phone_country_code, phone, address, city, country],
     function(err) {
       if (err) {
         if (err.message.includes('UNIQUE')) {
@@ -46,7 +46,14 @@ router.post('/', (req, res) => {
           res.status(500).json({ error: err.message });
         }
       } else {
-        res.status(201).json({ id: this.lastID, name });
+        // Return the full supplier row after insertion
+        db.get('SELECT * FROM suppliers WHERE id = ?', [this.lastID], (err2, row) => {
+          if (err2) {
+            res.status(201).json({ id: this.lastID, name });
+          } else {
+            res.status(201).json(row);
+          }
+        });
       }
     }
   );
@@ -55,11 +62,11 @@ router.post('/', (req, res) => {
 // Update supplier
 router.put('/:id', (req, res) => {
   const { id } = req.params;
-  const { name, contact_person, email, phone, address, city, country } = req.body;
+  const { name, contact_person, email, phone_country_code, phone, address, city, country } = req.body;
 
   db.run(
-    'UPDATE suppliers SET name=?, contact_person=?, email=?, phone=?, address=?, city=?, country=? WHERE id=?',
-    [name, contact_person, email, phone, address, city, country, id],
+    'UPDATE suppliers SET name=?, contact_person=?, email=?, phone_country_code=?, phone=?, address=?, city=?, country=? WHERE id=?',
+    [name, contact_person, email, phone_country_code, phone, address, city, country, id],
     function(err) {
       if (err) {
         res.status(500).json({ error: err.message });

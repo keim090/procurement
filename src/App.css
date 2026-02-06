@@ -33,7 +33,7 @@ body {
 .app-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  padding: 30px 40px;
+  padding: 20px 40px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
 }
 

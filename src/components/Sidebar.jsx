@@ -9,13 +9,15 @@ import {
   FiLogOut
 } from 'react-icons/fi';
 import { FaFileContract } from 'react-icons/fa';
-import contractLogo from '../assets/contract_logo.jpg';
+import sirdcLogo from '../assets/sirdc_logo.jpg';
 import './Sidebar.css';
 
 const Sidebar = ({ activeTab, setActiveTab }) => {
   const menuItems = [
     { id: 'dashboard', icon: <FiHome />, label: 'Dashboard' },
     { id: 'input', icon: <FiPlusCircle />, label: 'Add Contract' },
+    { id: 'suppliers', icon: <FiUsers />, label: 'Add Supplier' },
+    { id: 'banks', icon: <FaFileContract />, label: 'Add Bank' },
     { id: 'reports', icon: <FiBarChart2 />, label: 'Reports' },
   ];
 
@@ -23,7 +25,18 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
     <aside className="sidebar">
       <div className="sidebar-header">
         <div className="logo">
-          <img src={contractLogo} alt="Contract Logo" className="logo-icon" />
+          {/* Try remote SIRDC logo first, fall back to local asset if it fails */}
+          {(() => {
+            const remoteLogo = 'https://via.placeholder.com/160x60.png?text=SIRDC%20Logo';
+            return (
+              <img
+                src={remoteLogo}
+                alt="SIRDC Logo"
+                className="logo-icon"
+                onError={(e) => { e.target.onerror = null; e.target.src = sirdcLogo; }}
+              />
+            );
+          })()}
           <div className="logo-text">
             <h1>PROCUREMENT</h1>
             <p className="motto">Contract Management</p>

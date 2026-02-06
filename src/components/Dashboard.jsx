@@ -1,7 +1,7 @@
 import React from 'react';
 import './Dashboard.css';
 
-const Dashboard = ({ contracts }) => {
+const Dashboard = ({ contracts, suppliers = [], banks = [] }) => {
   const getContractStatus = (contract) => {
     const today = new Date();
     const commencementDate = new Date(contract.commencementDate);
@@ -84,7 +84,7 @@ const Dashboard = ({ contracts }) => {
             <span>💰</span>
           </div>
           <div className="metric-content">
-            <h3>${(totalValue / 1000000).toFixed(1)}M</h3>
+            <h3>${totalValue.toFixed(2)}</h3>
             <p>Total Value</p>
           </div>
         </div>
@@ -94,8 +94,18 @@ const Dashboard = ({ contracts }) => {
             <span>🏦</span>
           </div>
           <div className="metric-content">
-            <h3>${(totalGuarantee / 1000000).toFixed(1)}M</h3>
+            <h3>${totalGuarantee.toFixed(2)}</h3>
             <p>Total Guarantee</p>
+          </div>
+        </div>
+
+        <div className="metric-card">
+          <div className="metric-icon" style={{ backgroundColor: '#34495e' }}>
+            <span>👥</span>
+          </div>
+          <div className="metric-content">
+            <h3>{suppliers.length}</h3>
+            <p>Total Suppliers</p>
           </div>
         </div>
       </div>
@@ -135,11 +145,11 @@ const Dashboard = ({ contracts }) => {
         </div>
         <div className="stat-item">
           <span className="stat-label">Active Suppliers:</span>
-          <span className="stat-value">{[...new Set(contracts.map(c => c.supplierName))].length}</span>
+          <span className="stat-value">{suppliers.length || [...new Set(contracts.map(c => c.supplierName))].length}</span>
         </div>
         <div className="stat-item">
           <span className="stat-label">Banks Involved:</span>
-          <span className="stat-value">{[...new Set(contracts.map(c => c.advancePaymentBank))].length}</span>
+          <span className="stat-value">{banks.length || [...new Set(contracts.map(c => c.advancePaymentBank))].length}</span>
         </div>
       </div>
     </div>

@@ -54,6 +54,7 @@ router.post('/', (req, res) => {
     commencement_date,
     contract_value,
     expected_delivery_date,
+    expiry_date,
     bank_id,
     advance_payment_value,
     status
@@ -66,14 +67,15 @@ router.post('/', (req, res) => {
 
   db.run(
     `INSERT INTO contracts 
-      (date, supplier_id, contract_date, commencement_date, contract_value, 
+      (date, supplier_id, contract_date, commencement_date, expiry_date, contract_value, 
        expected_delivery_date, bank_id, advance_payment_value, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       date || new Date().toISOString().split('T')[0],
       supplier_id,
       contract_date,
       commencement_date,
+      expiry_date,
       contract_value,
       expected_delivery_date,
       bank_id,
@@ -105,6 +107,37 @@ router.put('/:id', (req, res) => {
   db.run(
     'UPDATE contracts SET status=? WHERE id=?',
     [status, id],
+    function(err) {
+      if (err) {
+        res.status(500).json({ error: err.message });
+      } else if (this.changes === 0) {
+        res.status(404).json({ error: 'Contract not found' });
+      } else {
+        res.json({ message: 'Contract updated successfully' });
+      }
+    }
+  );
+});
+
+// Update full contract fields
+router.put('/:id/edit', (req, res) => {
+  const { id } = req.params;
+  const {
+    date,
+    supplier_id,
+    contract_date,
+    commencement_date,
+    expiry_date,
+    contract_value,
+    expected_delivery_date,
+    bank_id,
+    advance_payment_value,
+    status
+  } = req.body;
+
+  db.run(
+    `UPDATE contracts SET date=?, supplier_id=?, contract_date=?, commencement_date=?, expiry_date=?, contract_value=?, expected_delivery_date=?, bank_id=?, advance_payment_value=?, status=? WHERE id=?`,
+    [date, supplier_id, contract_date, commencement_date, expiry_date, contract_value, expected_delivery_date, bank_id, advance_payment_value, status || 'Open', id],
     function(err) {
       if (err) {
         res.status(500).json({ error: err.message });

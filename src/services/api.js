@@ -30,49 +30,42 @@ export const supplierAPI = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error('Failed to create supplier');
-      return await response.json();
+      const respBody = await response.json().catch(() => null);
+      if (!response.ok) {
+        const msg = respBody && respBody.error ? respBody.error : 'Failed to create supplier';
+        throw new Error(msg);
+      }
+      return respBody;
     } catch (error) {
       console.error('Error creating supplier:', error);
       throw error;
     }
-  }
-};
-
-export const bankAPI = {
-  getAll: async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/banks`);
-      if (!response.ok) throw new Error('Failed to fetch banks');
-      return await response.json();
-    } catch (error) {
-      console.error('Error fetching banks:', error);
-      return [];
-    }
   },
 
-  getById: async (id) => {
+  update: async (id, data) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/banks/${id}`);
-      if (!response.ok) throw new Error('Failed to fetch bank');
-      return await response.json();
-    } catch (error) {
-      console.error('Error fetching bank:', error);
-      return null;
-    }
-  },
-
-  create: async (data) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/banks`, {
-        method: 'POST',
+      const response = await fetch(`${API_BASE_URL}/suppliers/${id}`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error('Failed to create bank');
+      if (!response.ok) throw new Error('Failed to update supplier');
       return await response.json();
     } catch (error) {
-      console.error('Error creating bank:', error);
+      console.error('Error updating supplier:', error);
+      throw error;
+    }
+  },
+
+  delete: async (id) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/suppliers/${id}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to delete supplier');
+      return await response.json();
+    } catch (error) {
+      console.error('Error deleting supplier:', error);
       throw error;
     }
   }
@@ -116,6 +109,21 @@ export const contractAPI = {
     }
   },
 
+  update: async (id, data) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/contracts/${id}/edit`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to update contract');
+      return await response.json();
+    } catch (error) {
+      console.error('Error updating contract:', error);
+      throw error;
+    }
+  },
+
   updateStatus: async (id, status) => {
     try {
       const response = await fetch(`${API_BASE_URL}/contracts/${id}`, {
@@ -152,6 +160,74 @@ export const contractAPI = {
     } catch (error) {
       console.error('Error fetching stats:', error);
       return null;
+    }
+  }
+};
+
+export const bankAPI = {
+  getAll: async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/banks`);
+      if (!response.ok) throw new Error('Failed to fetch banks');
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching banks:', error);
+      return [];
+    }
+  },
+
+  getById: async (id) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/banks/${id}`);
+      if (!response.ok) throw new Error('Failed to fetch bank');
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching bank:', error);
+      return null;
+    }
+  },
+
+  create: async (data) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/banks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to create bank');
+      return await response.json();
+    } catch (error) {
+      console.error('Error creating bank:', error);
+      throw error;
+    }
+  }
+  ,
+
+  update: async (id, data) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/banks/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to update bank');
+      return await response.json();
+    } catch (error) {
+      console.error('Error updating bank:', error);
+      throw error;
+    }
+  },
+
+  delete: async (id) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/banks/${id}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to delete bank');
+      return await response.json();
+    } catch (error) {
+      console.error('Error deleting bank:', error);
+      throw error;
     }
   }
 };
